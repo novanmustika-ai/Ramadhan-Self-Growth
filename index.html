@@ -197,7 +197,7 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
 .quote { border-top: 3px solid var(--gold); }
 .reminder-note { position: relative; overflow: hidden; background: var(--focus-bg); border-color: var(--focus-line); display: flex; flex-direction: column; gap: 8px; }
 .reminder-note::after { content: ""; position: absolute; right: -40px; bottom: -40px; width: 130px; height: 130px; background: var(--bg-pattern); border-radius: 50%; opacity: .9; pointer-events: none; }
-.reminder-main { font-family: var(--serif); font-style: italic; font-size: 18px; line-height: 1.55; color: var(--ink); position: relative; z-index: 1; }
+.reminder-main { font-size: 14px; line-height: 1.5; font-style: italic; color: var(--ink); position: relative; z-index: 1; }
 .reminder-daily { font-size: 14px; color: var(--body); border-top: 1px dashed var(--focus-line); padding-top: 8px; position: relative; z-index: 1; }
 .reminder-daily span:first-child { font-weight: 700; color: var(--gold-deep); }
 
@@ -206,7 +206,7 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
 .clock-card { display: flex; flex-direction: column; gap: 12px; }
 .clock-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .clock-time { font-family: var(--serif); font-size: 40px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
-.clock-time small { font-family: var(--font); font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+.clock-time small { display: block; margin-top: 6px; font-family: var(--font); font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
 .clock-date { color: var(--ink); font-weight: 600; margin-top: 6px; }
 .clock-hijri { color: var(--gold-deep); font-size: 14px; font-weight: 600; }
 .countdown-box { background: var(--primary); color: var(--on-primary); border-radius: 16px; padding: 10px 14px; text-align: right; min-width: 140px; }
@@ -677,7 +677,7 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
           <span class="haid-knob" aria-hidden="true"></span>
           <span class="haid-text"><b>Mode Haid / udzur</b><small id="haid-sub">Aktifkan bila sedang haid hari ini</small></span>
         </button>
-        <p class="small haid-info" id="haid-info" hidden>Sholat wajib, puasa, Tahajud, Dhuha, dan Tarawih tidak dihitung hari ini dan tidak memutus streak. Puasa hari ini tercatat sebagai hutang puasa (qadha) di Rekap.</p>
+        <p class="small haid-info" id="haid-info" hidden>Sholat wajib, puasa, Tahajud, sunnah sebelum Subuh, Dhuha, dan Tarawih tidak dihitung hari ini dan tidak memutus streak. Puasa hari ini tercatat sebagai hutang puasa (qadha) di Rekap.</p>
       </section>
       <section class="focus-card" id="focus-card" aria-labelledby="focus-label">
         <p class="eyebrow" id="focus-label"></p>
@@ -904,7 +904,8 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
           ["puasa", "Puasa", "Menahan diri hingga Maghrib"],
         ] },
         { title: "Sholat sunah", items: [
-          ["tahajud", "Sholat Tahajud", "2 rakaat sebelum Subuh"],
+          ["tahajud", "Sholat Tahajud", "Sholat malam, minimal 2 rakaat"],
+          ["qabliyah", "Sholat sunnah sebelum Subuh", "2 rakaat (qabliyah Subuh)"],
           ["dhuha", "Sholat Dhuha", "Minimal 2 rakaat"],
           ["tarawih", "Sholat Tarawih", "Termasuk witir"],
         ] },
@@ -933,17 +934,17 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
   // Skor berbobot 100 poin: Kewajiban 70 · Sunnah 20 · Pengembangan diri 10
   const WEIGHTS = {
     puasa: 20, subuh: 10, dzuhur: 10, ashar: 10, maghrib: 10, isya: 10,
-    tahajud: 3, dhuha: 3, tarawih: 4, dzikir: 3, sedekah: 3, tilawah: 4,
+    tahajud: 3, qabliyah: 3, dhuha: 2, tarawih: 4, dzikir: 3, sedekah: 3, tilawah: 2,
     baca: 1.5, belajar: 1.5, olahraga: 1.5, kebaikan: 1.5, gawai: 1.5, fokus: 2.5,
   };
   const CATS = [
     ["kewajiban", "Kewajiban", ["puasa", "subuh", "dzuhur", "ashar", "maghrib", "isya"]],
-    ["sunnah", "Sunnah", ["tahajud", "dhuha", "tarawih", "dzikir", "sedekah", "tilawah"]],
+    ["sunnah", "Sunnah", ["tahajud", "qabliyah", "dhuha", "tarawih", "dzikir", "sedekah", "tilawah"]],
     ["diri", "Pengembangan diri", ["baca", "belajar", "olahraga", "kebaikan", "gawai", "fokus"]],
   ];
   const WAJIB_KEYS = CATS[0][2];
   // Ibadah yang tidak dikerjakan saat haid — keluar dari penyebut skor
-  const UDZUR = new Set(["puasa", "subuh", "dzuhur", "ashar", "maghrib", "isya", "tahajud", "dhuha", "tarawih"]);
+  const UDZUR = new Set(["puasa", "subuh", "dzuhur", "ashar", "maghrib", "isya", "tahajud", "qabliyah", "dhuha", "tarawih"]);
   const fmtPts = (x) => (Math.round(x * 10) / 10).toLocaleString("id-ID");
 
   const MOODS = [
@@ -1207,12 +1208,36 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
     const n = new Date(Date.now() + tz * 3600000);
     return { y: n.getUTCFullYear(), mo: n.getUTCMonth(), d: n.getUTCDate(), min: n.getUTCHours() * 60 + n.getUTCMinutes(), sec: n.getUTCSeconds() };
   }
-  let fmtHijri = null;
+  // Tanggal Hijriah: angka dari kalender Umm al-Qura browser (bila ada), nama bulan kita sendiri
+  // (beberapa browser Android menampilkan nama bulan Masehi + "SM"); cadangan: kalender Hijriah tabular.
+  const HIJRI_MONTHS = ["Muharram", "Safar", "Rabiulawal", "Rabiulakhir", "Jumadilawal", "Jumadilakhir",
+    "Rajab", "Syakban", "Ramadan", "Syawal", "Zulkaidah", "Zulhijah"];
+  let hijriParts = null;
   try {
-    fmtHijri = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" });
-    if (!/islamic/.test(fmtHijri.resolvedOptions().calendar)) fmtHijri = null;
-  } catch (e) { fmtHijri = null; }
-  const hijri = (date) => (fmtHijri ? fmtHijri.format(date).replace(/\s*(H|AH)$/i, "") + " H" : "");
+    const f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric" });
+    if (/islamic/.test(f.resolvedOptions().calendar)) {
+      hijriParts = (date) => {
+        const o = {};
+        for (const p of f.formatToParts(date)) if (p.type === "day" || p.type === "month" || p.type === "year") o[p.type] = parseInt(p.value, 10);
+        return o.day >= 1 && o.day <= 30 && o.month >= 1 && o.month <= 12 && o.year > 1300 ? [o.day, o.month, o.year] : null;
+      };
+    }
+  } catch (e) { hijriParts = null; }
+  function hijriTabular(date) {
+    const jd = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS) + 2440588;
+    let l = jd - 1948440 + 10632;
+    const n = Math.floor((l - 1) / 10631);
+    l = l - 10631 * n + 354;
+    const j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) + Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+    l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+    const m = Math.floor((24 * l) / 709);
+    return [l - Math.floor((709 * m) / 24), m, 30 * n + j - 30];
+  }
+  function hijri(date) {
+    const p = (hijriParts && hijriParts(date)) || hijriTabular(date);
+    return `${p[0]} ${HIJRI_MONTHS[p[1] - 1]} ${p[2]} H`;
+  }
+
 
   // ---------------------------------------------------------------- state & storage
   function emptyDay() {
@@ -1355,7 +1380,8 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
   const GRADE_RANGES = ["Kurang < 40%", "Cukup 40–59%", "Bagus 60–74%", "Sangat Bagus 75–89%", "Luar Biasa ≥ 90%"];
   const TARGET = 0.75; // target tercapai = minimal "Sangat Bagus"
   function grade(score) {
-    const g = GRADES.find(([min]) => score >= min - 1e-9) || GRADES[GRADES.length - 1];
+    const sc = Math.round(score * 100) / 100; // sama dengan persen yang ditampilkan
+    const g = GRADES.find(([min]) => sc >= min - 1e-9) || GRADES[GRADES.length - 1];
     return { name: g[1], lv: g[2] };
   }
   function level(n) {
@@ -1925,8 +1951,7 @@ main { max-width: 720px; margin: 0 auto; padding: 16px; }
         "aria-label": udzur ? `${label}, udzur (haid) — tidak dihitung` : null,
       },
       h("span", { class: "tick", "aria-hidden": "true", text: d.checks[key] && !udzur ? "✓" : "" }),
-      h("span", { class: "label" }, label, h("span", { class: "hint", text: udzur ? " · udzur haid" : hint ? " · " + hint : "" })),
-      h("span", { class: "pts", text: udzur ? "–" : `+${fmtPts(WEIGHTS[key])}` }));
+      h("span", { class: "label" }, label, h("span", { class: "hint", text: udzur ? " · udzur haid" : hint ? " · " + hint : "" })));
     };
     const groups = HABIT_GROUPS.map((g) =>
       h("div", { class: "card habit-group" },
